@@ -221,6 +221,115 @@ print("Server:", receive())
 client.close()
 print("FTP file transfer demonstration completed.")`;
 
+
+labs[6].code = `# exp2_sliding_window.py
+# Experiment: Sliding Window Protocols (Go-Back-N and Selective Repeat)
+
+import time
+import random
+
+
+def simulate_go_back_n(total_frames, window_size):
+    print("\\n" + "=" * 55)
+    print("     SIMULATION: GO-BACK-N (GBN) PROTOCOL")
+    print("=" * 55)
+
+    sender_window_first = 0
+    next_frame_to_send = 0
+
+    while sender_window_first < total_frames:
+        # Transmit frames within available window slots
+        while (next_frame_to_send < sender_window_first + window_size
+               and next_frame_to_send < total_frames):
+            print(f"[Sender]: Transmitting Frame {next_frame_to_send}")
+            next_frame_to_send += 1
+            time.sleep(0.3)
+
+        print(f"\\n--- Checking Window Status [ Frames {sender_window_first} "
+              f"to {next_frame_to_send - 1} ] ---")
+
+        # Simulate transmission status for the first frame in window
+        frame_status = random.choices(
+            ["SUCCESS", "LOST"], weights=[0.75, 0.25]
+        )[0]
+
+        if frame_status == "SUCCESS":
+            print(f"[Receiver]: Frame {sender_window_first} received successfully.")
+            print(f"[Receiver]: Sending Cumulative ACK {sender_window_first + 1}")
+            sender_window_first += 1
+        else:
+            print(f"[Network]: Frame {sender_window_first} LOST or CORRUPTED!")
+            print(f"[Timeout]: Timer expired for Frame {sender_window_first}!")
+            print(f"[Sender]: Retransmitting ALL frames in window "
+                  f"starting from Frame {sender_window_first}...\\n")
+            next_frame_to_send = sender_window_first
+
+        time.sleep(0.5)
+
+    print("\\n[GBN Result]: All frames transmitted and cumulatively acknowledged successfully.")
+
+
+def simulate_selective_repeat(total_frames, window_size):
+    print("\\n" + "=" * 55)
+    print("   SIMULATION: SELECTIVE REPEAT (SR) PROTOCOL")
+    print("=" * 55)
+
+    sender_window_first = 0
+    ack_buffer = [False] * total_frames
+
+    while sender_window_first < total_frames:
+        current_window_end = min(sender_window_first + window_size, total_frames)
+        print(f"\\n--- Current Window Range: Frames "
+              f"{list(range(sender_window_first, current_window_end))} ---")
+
+        for frame in range(sender_window_first, current_window_end):
+            if not ack_buffer[frame]:
+                print(f"[Sender]: Transmitting Frame {frame}")
+                time.sleep(0.2)
+
+                status = random.choices(
+                    ["SUCCESS", "LOST"], weights=[0.75, 0.25]
+                )[0]
+
+                if status == "SUCCESS":
+                    print(f"[Receiver]: Frame {frame} received and buffered.")
+                    print(f"[Receiver]: Sending Selective ACK {frame}")
+                    ack_buffer[frame] = True
+                else:
+                    print(f"[Network]: Frame {frame} LOST in transit!")
+                    print(f"[Receiver]: Frame {frame} missing. Sending NAK {frame}")
+
+                time.sleep(0.3)
+
+        # Slide window past sequentially acknowledged frames
+        while (sender_window_first < total_frames
+               and ack_buffer[sender_window_first]):
+            sender_window_first += 1
+
+        print(f"[Sender Window Shift]: Oldest unACKed frame is now "
+              f"Frame {sender_window_first}")
+        time.sleep(0.5)
+
+    print("\\n[SR Result]: All frames transmitted and selectively acknowledged successfully.")
+
+
+if __name__ == "__main__":
+    print("COMPUTER NETWORKS LAB (UBTCE303) - EXP NO. 2")
+    n_frames = int(input("Enter Total Number of Frames to Send (e.g., 8): "))
+    w_size = int(input("Enter Window Size (e.g., 3): "))
+
+    print("\\nSelect Protocol Mode:")
+    print("1. Go-Back-N (GBN)")
+    print("2. Selective Repeat (SR)")
+    choice = input("Enter choice (1 or 2): ")
+
+    if choice == '1':
+        simulate_go_back_n(n_frames, w_size)
+    elif choice == '2':
+        simulate_selective_repeat(n_frames, w_size)
+    else:
+        print("Invalid Choice!")`;
+
 const nav=document.getElementById('nav'),main=document.getElementById('main'),search=document.getElementById('search');let current=0;const key='cnlab_done_v1';let done=JSON.parse(localStorage.getItem(key)||'[]');
 function updateProgress(){document.getElementById('progressText').textContent=`${done.length} / 9 completed`;document.getElementById('progressBar').style.width=(done.length/9*100)+'%';}
 function renderNav(filter=''){nav.innerHTML='';labs.filter(x=>(`${x.n} ${x.title} ${x.sub}`).toLowerCase().includes(filter.toLowerCase())).forEach(x=>{let b=document.createElement('button');b.textContent=`${String(x.n).padStart(2,'0')}  ${x.title}`;b.className=(x.n-1===current?'active ':'')+(done.includes(x.n)?'done':'');b.onclick=()=>show(x.n-1);nav.appendChild(b)});}

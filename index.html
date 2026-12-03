@@ -25,6 +25,206 @@ const labs=[
 {n:9,title:'FTP Server, Client & Wireshark',sub:'Transfer files and inspect FTP command–response traffic',aim:'Set up an FTP server and client, transfer files and analyze protocol behavior using Wireshark.',tools:'FileZilla Server & Client (or Python demonstration) · Wireshark',sections:[['FTP','File Transfer Protocol works at the Application Layer and transfers files over TCP.'],['Connections','The manual describes TCP port 21 for the control connection and port 20 for the data connection.'],['Modes','Active: server initiates the data connection. Passive: client initiates both control and data connections.']],steps:['Install and launch FileZilla Server.','Create a user account and password, create a shared directory and assign read/write permissions.','Start the FTP server service.','Open FileZilla Client and enter the server IP, username, password and port 21.','Connect and upload/download files.','Start Wireshark and use the filter ftp || tcp.port == 21.','Perform file transfers and observe commands and responses.','Stop and save the packet capture.'],commands:[['Wireshark filter','ftp || tcp.port == 21'],['Login commands','USER · PASS'],['List directory','LIST'],['Upload','STOR filename'],['Download','RETR filename'],['Exit','QUIT'],['Server ready','220'],['Login successful','230'],['Transfer complete','226']],callout:'The manual also shows a small Python socket-based FTP-like demonstration on port 2121. It is a teaching example of command/response and file transfer, not a full standards-compliant FTP server. The standard FileZilla procedure above uses port 21.',viva:[['What is FTP?','File Transfer Protocol, an application-layer protocol used to transfer files.'],['Which transport protocol does FTP use?','TCP.'],['What is the control port listed in the manual?','TCP port 21.'],['What are active and passive FTP modes?','In active mode the server initiates the data connection; in passive mode the client initiates both connections.'],['What does STOR do?','Uploads a file to the server.'],['What does RETR do?','Retrieves or downloads a file from the server.'],['What does response 230 mean?','Login successful.']]}
 ];
 
+
+/* EXPANDED NOTES: PRACTICALS 1–4 */
+labs[0].sections = [
+ ['Star topology','One central switch connects all PCs. If one PC cable fails, the other PC links can still work; if the central switch fails, the whole star is affected.'],
+ ['Bus topology','All stations share one backbone segment. The manual describes a linear arrangement. In Packet Tracer, use the available hub/shared-medium device arrangement your instructor expects; ordinary Ethernet switches do not create a true classic bus.'],
+ ['Ring topology','Each node has two neighboring links, forming a closed loop. The manual describes a unidirectional or bidirectional ring.'],
+ ['Mesh topology','Nodes have multiple interconnections. A full mesh of n devices has n(n−1)/2 links; a partial mesh has fewer links.']
+];
+labs[0].facts = [
+ ['Software','Cisco Packet Tracer'],
+ ['Star devices','1 switch + 6 PCs (as described in the manual)'],
+ ['Ring IP plan','PC0 192.168.0.1; PC1 192.168.0.2; PC2 192.168.0.3; PC3 192.168.0.4'],
+ ['Subnet mask for ring','255.255.255.0 (/24) for all four PCs'],
+ ['Example IP plan for other topologies','Use a unique address for every PC in the same subnet, e.g. 192.168.1.1, .2, .3, .4, .5, .6 with mask 255.255.255.0. This is an example for practice; the manual does not specify these addresses for star, bus or mesh.'],
+ ['Default gateway','Not required for communication within the same LAN/subnet when no router is used.']
+];
+labs[0].steps = [
+ 'Open Cisco Packet Tracer → select End Devices → drag the required PCs onto the workspace. Rename them PC0, PC1, etc. if needed.',
+ 'STAR: add one 2960 switch. Select Connections (lightning icon) → Copper Straight-Through. Connect each PC FastEthernet0 port to a different switch FastEthernet port (for example Fa0/1 to Fa0/6). Wait for link lights to turn green.',
+ 'STAR: configure every PC using Desktop → IP Configuration → Static. Example: PC0 192.168.1.1, PC1 192.168.1.2, PC2 192.168.1.3, PC3 192.168.1.4, PC4 192.168.1.5, PC5 192.168.1.6; subnet mask 255.255.255.0; leave default gateway blank for this single LAN.',
+ 'BUS: follow the linear/shared-backbone arrangement shown by your instructor/manual. The manual says to place end devices in a line and connect them using Copper Straight-Through. Note: a true classic bus uses a shared coaxial backbone with terminators; Packet Tracer Ethernet switch links are not a true bus. Use the model available in your Packet Tracer version and label it as the simulated bus arrangement.',
+ 'RING: place four PCs (PC0–PC3) and four switches if using the switch-based ring diagram. Connect each PC to its local switch, then connect the switches in a closed loop. Avoid connecting a single PC directly to two switches unless that is the topology diagram your instructor requires. The manual specifies four PC addresses but its diagram determines exact switch count/cabling.',
+ 'RING: set PC0 = 192.168.0.1, PC1 = 192.168.0.2, PC2 = 192.168.0.3, PC3 = 192.168.0.4; set subnet mask 255.255.255.0 on every PC. Keep all in the same subnet.',
+ 'MESH: place the required PCs and create multiple direct links between nodes to form a full or partial mesh. A full mesh connects every pair; for four PCs the six links are PC0–PC1, PC0–PC2, PC0–PC3, PC1–PC2, PC1–PC3 and PC2–PC3. Use available interfaces and avoid duplicate links.',
+ 'MESH: assign a unique IPv4 address to every PC in the same subnet. Example for four PCs: 192.168.1.1–192.168.1.4 with mask 255.255.255.0. This is an illustrative plan; the manual does not give a separate mesh IP table.',
+ 'For each PC: click PC → Desktop → IP Configuration → select Static → enter IPv4 Address and Subnet Mask. Do not assign the same IP to two PCs.',
+ 'Test from PC0: Desktop → Command Prompt → ping the IP of another PC, e.g. ping 192.168.1.2. Repeat in both directions. A successful test shows Reply from…; Packet Tracer may show the first ping timing out while ARP resolves, so try again.',
+ 'Use Simulation mode or Add Simple PDU (envelope icon) to send a test packet and observe its path. Save the Packet Tracer file.'
+];
+labs[0].commands = [
+ ['View PC network settings','ipconfig'],
+ ['Test another PC (example)','ping 192.168.1.2'],
+ ['Ring PC0 address','192.168.0.1 / 255.255.255.0'],
+ ['Ring PC1 address','192.168.0.2 / 255.255.255.0'],
+ ['Ring PC2 address','192.168.0.3 / 255.255.255.0'],
+ ['Ring PC3 address','192.168.0.4 / 255.255.255.0']
+];
+labs[0].callout = 'IP address note: the manual explicitly provides 192.168.0.1–192.168.0.4 with /24 only for the ring topology. The other example addresses above are a clearly labelled practice plan so you can configure and test those topologies; use your instructor’s diagram/address table if one was supplied.';
+
+labs[1].sections = [
+ ['Packet capture','Wireshark listens on a selected network interface and records packets visible to that interface. Capture only traffic you are authorized to inspect.'],
+ ['Packet list pane','One row per captured packet; common columns include No., Time, Source, Destination, Protocol, Length and Info.'],
+ ['Packet details pane','Expands protocol layers and header fields for the selected packet: Ethernet, IPv4/IPv6, TCP/UDP, and application protocol where present.'],
+ ['Packet bytes pane','Shows raw packet bytes in hexadecimal and ASCII.'],
+ ['Capture filter vs display filter','Capture filters restrict what is recorded before/during capture; display filters only hide/show packets in an existing capture.']
+];
+labs[1].steps = [
+ 'Install/open Wireshark. On Windows, allow the packet-capture driver installation if prompted; run with the permissions required by your lab.',
+ 'On the welcome screen, identify the active interface (Wi-Fi or Ethernet). Double-click the interface with traffic activity to start capture.',
+ 'Generate traffic while capturing: open a website, or open Command Prompt and run ping 8.8.8.8 (if internet access is available). You can also ping your default gateway.',
+ 'Click the red Stop button. Save the capture using File → Save As and choose a .pcapng filename.',
+ 'Select any packet in the top packet-list pane. Expand Ethernet II to inspect source/destination MAC addresses and EtherType.',
+ 'Expand Internet Protocol Version 4 to inspect source IP, destination IP, header length, TTL and protocol field.',
+ 'Expand Transmission Control Protocol or User Datagram Protocol to inspect source/destination ports and transport header fields.',
+ 'Expand the application protocol (for example DNS, HTTP or TLS) if present. HTTPS content is encrypted; you can still inspect metadata such as endpoints and packet sizes.',
+ 'Try display filters one at a time: icmp, arp, dns, tcp, udp, http, ip.addr == 192.168.1.10, ip.src == 192.168.1.10, tcp.port == 80. Replace sample IPs with the actual address in your capture.',
+ 'Right-click a TCP packet → Follow → TCP Stream to view the conversation. Use Statistics → Protocol Hierarchy, Endpoints and Conversations for summaries.',
+ 'Stop the capture and save the file again. Record the packet number, source/destination, protocol and relevant header fields in your observation.'
+];
+labs[1].commands = [
+ ['ICMP packets','icmp'],
+ ['ARP packets','arp'],
+ ['DNS packets','dns'],
+ ['TCP packets','tcp'],
+ ['UDP packets','udp'],
+ ['HTTP packets (if unencrypted HTTP exists)','http'],
+ ['Filter by IP address','ip.addr == 192.168.1.10'],
+ ['Filter by source IP','ip.src == 192.168.1.10'],
+ ['Filter by destination IP','ip.dst == 192.168.1.10'],
+ ['Filter by TCP port','tcp.port == 80'],
+ ['Filter by DNS query name','dns.qry.name contains "example"'],
+ ['Filter FTP login failures (manual example)','ftp.response.code == 530']
+];
+labs[1].callout = 'For the lab observation, identify at least one packet at each visible layer: Ethernet (MAC addresses), IP (source/destination IP), TCP or UDP (ports), and application protocol (for example DNS). The manual discusses HTTP examples, but modern websites commonly use HTTPS.';
+labs[1].viva = [
+ ['What is Wireshark?','An open-source packet analyzer used to capture and inspect network traffic.'],
+ ['What is a packet?','A formatted unit of data carried across a network.'],
+ ['What is a capture interface?','The Wi-Fi/Ethernet adapter from which Wireshark records packets.'],
+ ['What is a display filter?','A filter that controls which already-captured packets are displayed.'],
+ ['What does icmp show?','Packets using Internet Control Message Protocol, often used by ping.'],
+ ['What is the difference between source and destination IP?','Source identifies the sender; destination identifies the intended receiver.'],
+ ['What does TTL mean?','Time To Live; a hop limit decremented by routers to prevent packets circulating indefinitely.'],
+ ['What does Follow TCP Stream do?','Reassembles and displays the two-way TCP conversation.'],
+ ['Where are protocol statistics found?','Statistics → Protocol Hierarchy, Endpoints or Conversations.']
+];
+
+labs[2].sections = [
+ ['IPv4 address','A 32-bit logical address, normally written as four decimal octets, e.g. 192.168.100.10.'],
+ ['CIDR prefix /25','The first 25 bits are network bits and the remaining 7 bits are host bits.'],
+ ['Subnet mask','/25 = 255.255.255.128. The mask separates network bits from host bits.'],
+ ['Network address','192.168.100.0 identifies the subnet and cannot be assigned to a host.'],
+ ['Broadcast address','192.168.100.127 sends to all hosts in this /25 subnet and cannot be assigned to a host.'],
+ ['Usable host range','192.168.100.1 through 192.168.100.126 (126 usable addresses).'],
+ ['Default gateway','The router interface on the same LAN that forwards traffic to other networks.']
+];
+labs[2].facts = [
+ ['Given network','192.168.100.0/25'],
+ ['Subnet mask','255.255.255.128'],
+ ['Binary mask','11111111.11111111.11111111.10000000'],
+ ['Network address','192.168.100.0'],
+ ['First usable','192.168.100.1'],
+ ['Last usable','192.168.100.126'],
+ ['Broadcast','192.168.100.127'],
+ ['Host bits','32 − 25 = 7'],
+ ['Total addresses','2⁷ = 128'],
+ ['Usable hosts','2⁷ − 2 = 126'],
+ ['Block size','256 − 128 = 128 in the last octet']
+];
+labs[2].steps = [
+ 'Open Cisco Packet Tracer. Place 2 PCs, 1 switch and 1 router.',
+ 'Connect PC1 FastEthernet0 to the switch, PC2 FastEthernet0 to the switch, and the switch to the router LAN interface (for example GigabitEthernet0/0 or FastEthernet0/0, depending on router model). Use Copper Straight-Through or Automatic cable.',
+ 'Calculate the subnet: /25 means mask 255.255.255.128; the subnet spans 192.168.100.0–192.168.100.127. Usable hosts are .1–.126.',
+ 'Configure router LAN interface as 192.168.100.1 with mask 255.255.255.128. In router CLI: enable → configure terminal → interface g0/0 (or the actual connected interface) → ip address 192.168.100.1 255.255.255.128 → no shutdown → end.',
+ 'Configure PC1: click PC1 → Desktop → IP Configuration → Static → IPv4 192.168.100.10 → mask 255.255.255.128 → default gateway 192.168.100.1.',
+ 'Configure PC2: use IPv4 192.168.100.20 → mask 255.255.255.128 → default gateway 192.168.100.1. IMPORTANT: the manual prints 192.168.10.20 for PC2; that is outside 192.168.100.0/25 and appears to be a typographical error. The .100.20 address here is the consistent correction for a working same-subnet setup.',
+ 'If your router uses a different interface name, check the available interfaces with show ip interface brief and configure the interface physically connected to the switch.',
+ 'From PC1 Command Prompt, run ping 192.168.100.20. Then from PC2 run ping 192.168.100.10. Both should receive replies after initial ARP resolution.',
+ 'On the router, run show ip interface brief to confirm the LAN interface is up/up. Save the Packet Tracer file.'
+];
+labs[2].commands = [
+ ['PC1 IPv4 / mask / gateway','192.168.100.10 / 255.255.255.128 / 192.168.100.1'],
+ ['PC2 IPv4 / mask / gateway (consistent correction)','192.168.100.20 / 255.255.255.128 / 192.168.100.1'],
+ ['Router LAN interface','192.168.100.1 255.255.255.128'],
+ ['Router configuration','enable → configure terminal → interface g0/0 → ip address 192.168.100.1 255.255.255.128 → no shutdown'],
+ ['Check router interfaces','show ip interface brief'],
+ ['Check routing table','show ip route'],
+ ['Test PC-to-PC connectivity','ping 192.168.100.20']
+];
+labs[2].callout = 'Manual correction to note in your record: PC2 is printed as 192.168.10.20, but the assigned network is 192.168.100.0/25 and the gateway is 192.168.100.1. Use 192.168.100.20 for a consistent working demonstration, and mention the printed typo to your instructor.';
+
+labs[3].sections = [
+ ['Static routing','Routes are entered manually by the administrator. The next-hop IP tells the router where to forward packets for a remote network.'],
+ ['RIP','A distance-vector dynamic routing protocol that uses hop count. The manual lists administrative distance 120. RIP v2 is configured with router rip and network statements.'],
+ ['OSPF','A link-state dynamic routing protocol. The manual lists administrative distance 110 and uses process ID plus network statements and wildcard masks.'],
+ ['Wildcard mask','The inverse of a subnet mask. For a /24 mask (255.255.255.0), the wildcard is 0.0.0.255.'],
+ ['Default gateway on PCs','Each PC uses the IP address of its local router LAN interface as its default gateway.']
+];
+labs[3].facts = [
+ ['Static lab devices','4 PCs, 2 switches, 2 routers'],
+ ['Static PC0','192.168.1.2 /24 · gateway 192.168.1.1'],
+ ['Static PC1','192.168.1.3 /24 · gateway 192.168.1.1'],
+ ['Static PC2','192.168.2.2 /24 · gateway 192.168.2.1'],
+ ['Static PC3','192.168.2.3 /24 · gateway 192.168.2.1'],
+ ['Router0 interfaces','Fa0/0 = 192.168.1.1/24; Serial2/0 = 11.0.0.1/24'],
+ ['Router1 interfaces','Fa0/0 = 192.168.2.1/24; Serial2/0 = 11.0.0.2/24'],
+ ['RIP lab devices','6 PCs, 3 switches, 3 routers'],
+ ['RIP LANs','192.168.10.0/24, 192.168.20.0/24, 192.168.30.0/24'],
+ ['RIP serial links','R0–R1: 10.0.0.1 and 10.0.0.2; R1–R2: 11.0.0.1 and 11.0.0.2. Manual uses /8 mask on these serial interfaces.'],
+ ['OSPF hosts (manual)','Host1 192.168.1.2 gateway .1; Host2 192.168.2.2 gateway .1; Host3 192.168.3.2 gateway .1'],
+ ['OSPF LANs','192.168.1.0/24, 192.168.2.0/24, 192.168.3.0/24; manual also refers to transit networks 10.0.0.0 and 20.0.0.0.']
+];
+labs[3].steps = [
+ 'STATIC ROUTING — place 4 PCs, 2 switches and 2 routers. Connect PC0 and PC1 to Switch0, Switch0 to Router0 Fa0/0; connect Router0 Serial2/0 to Router1 Serial2/0; connect Router1 Fa0/0 to Switch1 and PC2/PC3 to Switch1. Use the cable type/serial modules available in your Packet Tracer router model.',
+ 'Configure PC0 = 192.168.1.2/24 gateway 192.168.1.1; PC1 = 192.168.1.3/24 gateway 192.168.1.1; PC2 = 192.168.2.2/24 gateway 192.168.2.1; PC3 = 192.168.2.3/24 gateway 192.168.2.1. Enter these under Desktop → IP Configuration.',
+ 'Configure Router0 Fa0/0 = 192.168.1.1/24 and Serial2/0 = 11.0.0.1/24. Configure Router1 Fa0/0 = 192.168.2.1/24 and Serial2/0 = 11.0.0.2/24. Use Config → Interfaces or CLI; enable interfaces with no shutdown. If one serial end is DCE, set a clock rate on that DCE interface.',
+ 'On Router0 CLI add: ip route 192.168.2.0 255.255.255.0 11.0.0.2. On Router1 add: ip route 192.168.1.0 255.255.255.0 11.0.0.1.',
+ 'Verify static routing: run show ip route on both routers. From PC0 ping 192.168.2.2; from PC3 ping 192.168.1.2. The routers should show static routes marked S.',
+ 'RIP — create a separate topology with 6 PCs, 3 switches and 3 routers in a line. Each router connects to its local switch/LAN; Router0–Router1 use serial network 10.0.0.0; Router1–Router2 use serial network 11.0.0.0.',
+ 'Configure RIP PCs: PC0 192.168.10.2/24 gateway 192.168.10.1; PC1 192.168.10.3/24 gateway 192.168.10.1; PC2 192.168.20.2/24 gateway 192.168.20.1; PC3 192.168.20.3/24 gateway 192.168.20.1; PC4 192.168.30.2/24 gateway 192.168.30.1; PC5 192.168.30.3/24 gateway 192.168.30.1.',
+ 'Configure RIP router interfaces as in the manual: R0 Fa0/0 192.168.10.1/24, S2/0 10.0.0.1/8; R1 Fa0/0 192.168.20.1/24, S2/0 10.0.0.2/8, S3/0 11.0.0.1/8; R2 Fa0/0 192.168.30.1/24, S2/0 11.0.0.2/8. Bring interfaces up; set clock rate on DCE serial ends if required.',
+ 'On Router0: router rip → network 192.168.10.0 → network 10.0.0.0. On Router1: router rip → network 192.168.20.0 → network 10.0.0.0 → network 11.0.0.0. On Router2: router rip → network 192.168.30.0 → network 11.0.0.0. The manual uses these network statements.',
+ 'Verify RIP using show ip route (RIP-learned routes are marked R) and ping from PC0 to 192.168.20.2 or PC5 at 192.168.30.3.',
+ 'OSPF — create a separate three-router single-area topology with one LAN/PC on each router. Configure the host IPs and each router LAN/transit interface addresses according to the topology you build. The manual lists LAN hosts: 192.168.1.2, 192.168.2.2 and 192.168.3.2, with gateways 192.168.1.1, 192.168.2.1 and 192.168.3.1. It does not provide a complete, consistent table of all serial interface IPs, so assign matching transit-link IPs and use the same values in the OSPF network statements.',
+ 'On each router enter router ospf 1, then advertise its directly connected LAN and transit networks using network <network-address> <wildcard-mask> area 0. For a /24 network the wildcard mask is 0.0.0.255. Example: network 192.168.1.0 0.0.0.255 area 0.',
+ 'Verify OSPF using show ip ospf neighbor and show ip route. OSPF routes are marked O. Ping between PCs on different LANs and confirm replies.',
+ 'Save each topology separately and record successful ping results and routing-table output.'
+];
+labs[3].commands = [
+ ['Static Router0 route','ip route 192.168.2.0 255.255.255.0 11.0.0.2'],
+ ['Static Router1 route','ip route 192.168.1.0 255.255.255.0 11.0.0.1'],
+ ['Static route verification','show ip route'],
+ ['Static ping test','ping 192.168.2.2'],
+ ['RIP Router0','router rip\nnetwork 192.168.10.0\nnetwork 10.0.0.0'],
+ ['RIP Router1','router rip\nnetwork 192.168.20.0\nnetwork 10.0.0.0\nnetwork 11.0.0.0'],
+ ['RIP Router2','router rip\nnetwork 192.168.30.0\nnetwork 11.0.0.0'],
+ ['RIP verification','show ip route'],
+ ['OSPF process','router ospf 1'],
+ ['OSPF example for LAN 1','network 192.168.1.0 0.0.0.255 area 0'],
+ ['OSPF example for transit /24','network 10.0.0.0 0.0.0.255 area 0'],
+ ['OSPF verification','show ip ospf neighbor\nshow ip route'],
+ ['Check interfaces','show ip interface brief'],
+ ['Save router configuration','copy running-config startup-config']
+];
+labs[3].callout = 'Important: the manual’s OSPF examples contain inconsistent wildcard/network entries (for example 0.255.255.255 for a /24 LAN and 255.0.0.0 as a network address). The notes above use the correct /24 wildcard 0.0.0.255. OSPF transit-link IPs are not fully specified in the manual, so configure a consistent matching IP plan and advertise those exact connected networks. Also check the router interface names and DCE clocking in your Packet Tracer model.';
+labs[3].viva = [
+ ['What is routing?','Forwarding packets between different IP networks.'],
+ ['What is static routing?','A route manually configured by an administrator.'],
+ ['What is dynamic routing?','Routers exchange routing information and learn routes automatically using a routing protocol.'],
+ ['What is the next hop?','The neighboring router IP address to which a packet is forwarded.'],
+ ['What metric does RIP use?','Hop count.'],
+ ['What is RIP administrative distance?','120.'],
+ ['What is OSPF?','A link-state interior gateway routing protocol that calculates shortest paths.'],
+ ['What is OSPF administrative distance?','110.'],
+ ['What is a wildcard mask for 255.255.255.0?','0.0.0.255.'],
+ ['How do you verify learned routes?','Use show ip route.'],
+ ['How do you check router interfaces?','Use show ip interface brief.'],
+ ['What does no shutdown do?','Administratively enables the router interface.']
+];
+/* END EXPANDED NOTES */
+
 labs[7].code = `# server.py
 from flask import Flask, request, jsonify
 

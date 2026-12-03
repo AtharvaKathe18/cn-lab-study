@@ -24,6 +24,203 @@ const labs=[
 {n:8,title:'Flask Web Server & HTTP Client',sub:'Handle GET and POST requests and inspect responses',aim:'Create a basic web server using Python Flask, interact with it using a client and analyze HTTP requests and responses.',tools:'Python 3 · Flask · requests',steps:['Install the required libraries: pip install flask requests.','Save the server program as server.py.','Run python server.py in the first terminal.','Save the client program as client.py.','Run python client.py in a second terminal.','Observe GET and POST requests, status codes, response bodies and headers in the output.'],commands:[['Install packages','pip install flask requests'],['Run server','python server.py'],['Run client','python client.py'],['Local server URL','http://127.0.0.1:5000/']],code:`# server.py\nfrom flask import Flask, request, jsonify\napp = Flask(__name__)\n\n@app.route('/', methods=['GET', 'POST'])\ndef home():\n    if request.method == 'GET':\n        return 'Hello from Flask Server (GET)!'\n    data = request.get_json(silent=True)\n    return jsonify({'message': 'Hello from Flask Server (POST)!',\n                    'received_data': data})\n\nif __name__ == '__main__':\n    app.run(debug=True, port=5000)\n\n# client.py — save separately\nimport requests\nurl = 'http://127.0.0.1:5000/'\nget_response = requests.get(url)\nprint('GET:', get_response.status_code, get_response.text)\ndata = {'name': 'Alice', 'age': 30}\npost_response = requests.post(url, json=data)\nprint('POST:', post_response.status_code, post_response.json())`,viva:[['What is Flask?','A Python framework used to create web applications and web servers.'],['What is GET used for?','To request or retrieve data from a server.'],['What is POST used for?','To send data to a server.'],['What does @app.route do?','Maps a URL route to a Python function.'],['What does jsonify() do?','Creates a JSON response.'],['What is localhost in this practical?','127.0.0.1, the loopback address of the local machine.']]},
 {n:9,title:'FTP Server, Client & Wireshark',sub:'Transfer files and inspect FTP command–response traffic',aim:'Set up an FTP server and client, transfer files and analyze protocol behavior using Wireshark.',tools:'FileZilla Server & Client (or Python demonstration) · Wireshark',sections:[['FTP','File Transfer Protocol works at the Application Layer and transfers files over TCP.'],['Connections','The manual describes TCP port 21 for the control connection and port 20 for the data connection.'],['Modes','Active: server initiates the data connection. Passive: client initiates both control and data connections.']],steps:['Install and launch FileZilla Server.','Create a user account and password, create a shared directory and assign read/write permissions.','Start the FTP server service.','Open FileZilla Client and enter the server IP, username, password and port 21.','Connect and upload/download files.','Start Wireshark and use the filter ftp || tcp.port == 21.','Perform file transfers and observe commands and responses.','Stop and save the packet capture.'],commands:[['Wireshark filter','ftp || tcp.port == 21'],['Login commands','USER · PASS'],['List directory','LIST'],['Upload','STOR filename'],['Download','RETR filename'],['Exit','QUIT'],['Server ready','220'],['Login successful','230'],['Transfer complete','226']],callout:'The manual also shows a small Python socket-based FTP-like demonstration on port 2121. It is a teaching example of command/response and file transfer, not a full standards-compliant FTP server. The standard FileZilla procedure above uses port 21.',viva:[['What is FTP?','File Transfer Protocol, an application-layer protocol used to transfer files.'],['Which transport protocol does FTP use?','TCP.'],['What is the control port listed in the manual?','TCP port 21.'],['What are active and passive FTP modes?','In active mode the server initiates the data connection; in passive mode the client initiates both connections.'],['What does STOR do?','Uploads a file to the server.'],['What does RETR do?','Retrieves or downloads a file from the server.'],['What does response 230 mean?','Login successful.']]}
 ];
+
+labs[7].code = `# server.py
+from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+@app.route('/', methods=['GET', 'POST'])
+def index():
+    if request.method == 'GET':
+        print("\\n--- Incoming GET Request ---")
+        print("Method:", request.method)
+        print("URL:", request.url)
+        print("Headers:", request.headers)
+        print("Query Parameters:", request.args)
+        return "Hello from Flask Server (GET)!"
+
+    print("\\n--- Incoming POST Request ---")
+    print("Method:", request.method)
+    print("URL:", request.url)
+    print("Headers:", request.headers)
+    print("Form Data:", request.form)
+    print("JSON Data:", request.get_json(silent=True))
+
+    data = request.get_json(silent=True)
+    if data is None:
+        data = request.form.to_dict()
+
+    return jsonify({
+        "message": "Hello from Flask Server (POST)!",
+        "received_data": data
+    })
+
+if __name__ == '__main__':
+    app.run(debug=True, port=5000)
+
+
+# client.py — save this in a separate file
+import requests
+
+url = 'http://127.0.0.1:5000/'
+
+print("--- Sending GET Request ---")
+try:
+    response_get = requests.get(url)
+    print("Status:", response_get.status_code)
+    print("Body:", response_get.text)
+    print("Headers:", response_get.headers)
+except requests.exceptions.ConnectionError as e:
+    print("GET connection error:", e)
+
+print("\\n--- Sending POST Request (JSON) ---")
+json_data = {"name": "Alice", "age": 30}
+try:
+    response_json = requests.post(url, json=json_data)
+    print("Status:", response_json.status_code)
+    print("Body:", response_json.json())
+    print("Headers:", response_json.headers)
+except requests.exceptions.ConnectionError as e:
+    print("POST JSON connection error:", e)
+
+print("\\n--- Sending POST Request (Form Data) ---")
+form_data = {"city": "New York", "country": "USA"}
+try:
+    response_form = requests.post(url, data=form_data)
+    print("Status:", response_form.status_code)
+    print("Body:", response_form.json())
+    print("Headers:", response_form.headers)
+except requests.exceptions.ConnectionError as e:
+    print("POST form connection error:", e)`;
+labs[8].code = `# ftp_server.py
+# Simple FTP-like teaching demonstration based on the lab manual.
+# This is NOT a standards-compliant FTP server (it uses port 2121).
+
+import socket
+import os
+
+HOST = "127.0.0.1"
+PORT = 2121
+FOLDER = "FTPShared"
+os.makedirs(FOLDER, exist_ok=True)
+
+server = socket.socket()
+server.bind((HOST, PORT))
+server.listen(1)
+
+print("=" * 50)
+print("FTP SERVER - EXPERIMENT NO. 09")
+print("=" * 50)
+print("Server started on:", HOST, PORT)
+print("Waiting for client...")
+
+conn, addr = server.accept()
+print("Client connected:", addr)
+
+def send(msg):
+    conn.sendall((msg + "\\r\\n").encode())
+
+def receive():
+    return conn.recv(4096).decode(errors="replace").strip()
+
+send("220 FTP Server Ready")
+
+while True:
+    command = receive()
+    if not command:
+        break
+
+    print("\\nClient:", command)
+
+    if command.startswith("USER"):
+        send("331 Username OK, need password")
+
+    elif command.startswith("PASS"):
+        send("230 Login successful")
+
+    elif command == "LIST":
+        send("150 Opening data connection")
+        files = os.listdir(FOLDER)
+        send("\\n".join(files) if files else "No files found")
+        send("226 Transfer complete")
+
+    elif command.startswith("STOR"):
+        filename = os.path.basename(command.split(maxsplit=1)[1])
+        send("150 Send file data, then finish with <EOF>")
+        data = receive()
+        with open(os.path.join(FOLDER, filename), "wb") as f:
+            f.write(data.encode())
+        send("226 Transfer complete")
+        print("File uploaded:", filename)
+
+    elif command.startswith("RETR"):
+        filename = os.path.basename(command.split(maxsplit=1)[1])
+        filepath = os.path.join(FOLDER, filename)
+        if os.path.exists(filepath):
+            with open(filepath, "rb") as f:
+                data = f.read().decode(errors="replace")
+            send("150 File follows")
+            send(data)
+            send("226 Transfer complete")
+        else:
+            send("550 File not found")
+
+    elif command == "QUIT":
+        send("221 Goodbye")
+        break
+
+    else:
+        send("502 Command not implemented")
+
+conn.close()
+server.close()
+print("\\nFTP demonstration server stopped.")
+
+
+# ftp_client.py — save in a separate file
+import socket
+
+HOST = "127.0.0.1"
+PORT = 2121
+
+client = socket.socket()
+client.connect((HOST, PORT))
+
+def receive():
+    return client.recv(4096).decode(errors="replace").strip()
+
+def send(command):
+    client.sendall((command + "\\r\\n").encode())
+
+print("Server:", receive())
+
+send("USER student")
+print("Server:", receive())
+
+send("PASS 1234")
+print("Server:", receive())
+
+send("LIST")
+print("Server:", receive())
+print("Files:", receive())
+print("Server:", receive())
+
+send("STOR file.txt")
+print("Server:", receive())
+client.sendall(b"Hello from FTP Client")
+print("Server:", receive())
+
+send("RETR file.txt")
+print("Server:", receive())
+print("Downloaded file:", receive())
+print("Server:", receive())
+
+send("QUIT")
+print("Server:", receive())
+client.close()
+print("FTP file transfer demonstration completed.")`;
+
 const nav=document.getElementById('nav'),main=document.getElementById('main'),search=document.getElementById('search');let current=0;const key='cnlab_done_v1';let done=JSON.parse(localStorage.getItem(key)||'[]');
 function updateProgress(){document.getElementById('progressText').textContent=`${done.length} / 9 completed`;document.getElementById('progressBar').style.width=(done.length/9*100)+'%';}
 function renderNav(filter=''){nav.innerHTML='';labs.filter(x=>(`${x.n} ${x.title} ${x.sub}`).toLowerCase().includes(filter.toLowerCase())).forEach(x=>{let b=document.createElement('button');b.textContent=`${String(x.n).padStart(2,'0')}  ${x.title}`;b.className=(x.n-1===current?'active ':'')+(done.includes(x.n)?'done':'');b.onclick=()=>show(x.n-1);nav.appendChild(b)});}

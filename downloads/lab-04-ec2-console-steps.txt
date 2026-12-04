@@ -1,0 +1,24 @@
+LAB ASSIGNMENT NO. 4 — EC2 INSTANCE AND REMOTE CONNECTION
+Source: uploaded Ganesh CC Lab 4 (1).pdf
+
+Problem Statement:
+Launch different EC2 Instance and connect to remote machine using AWS console platform.
+
+There is no Python program in this assignment. It is an AWS Management Console practical. Full terminal commands:
+whoami
+hostname
+pwd
+uptime
+
+Procedure:
+1. Open the AWS Management Console, sign in, search EC2 and open the EC2 Dashboard. Select an AWS Region.
+2. Select Launch instance. Name it CCA-Lab-EC2. Select Amazon Linux.
+3. Choose an instance type suitable for the lab, such as an eligible micro instance.
+4. Create or select a key pair if required for the chosen connection method.
+5. Select a suitable VPC and subnet. Allow SSH (TCP port 22) only from your IP address if using SSH or EC2 Instance Connect.
+6. Review and launch the instance. Wait until it is Running and status checks pass.
+7. Open EC2 → Instances, select CCA-Lab-EC2 → Connect → EC2 Instance Connect. Select the AMI username (commonly ec2-user for Amazon Linux) and connect.
+8. If browser connection is unavailable, check public IP, security group, IAM permissions and AMI support. Alternatively use SSH with the appropriate private key.
+9. In the terminal, execute whoami, hostname, pwd and uptime to verify remote access.
+
+Key concepts: EC2 instance, AMI, instance type, key pair, security group, public IP address, SSH and RDP.

@@ -1,0 +1,31 @@
+PRACTICAL 8 — Resource Monitoring using psutil
+========================================
+
+# Install once: python -m pip install psutil
+import psutil
+import time
+
+DISK_PATH = "/"  # Use r"C:\\" on Windows
+SAMPLES = 5
+INTERVAL_SECONDS = 2
+
+print("----- CLOUD RESOURCE MONITORING STARTED -----")
+for sample in range(1, SAMPLES + 1):
+    cpu_percent = psutil.cpu_percent(interval=1)
+    memory = psutil.virtual_memory()
+    disk = psutil.disk_usage(DISK_PATH)
+
+    print(f"\nSample {sample}")
+    print(f"CPU Usage: {cpu_percent:.2f}%")
+    print(f"Memory Usage: {memory.percent:.2f}% ({memory.used / (1024**3):.2f} GB used of {memory.total / (1024**3):.2f} GB)")
+    print(f"Disk Usage: {disk.percent:.2f}% ({disk.used / (1024**3):.2f} GB used of {disk.total / (1024**3):.2f} GB)")
+
+    if cpu_percent > 80 or memory.percent > 80 or disk.percent > 80:
+        print("Alert: One or more resources have crossed 80% utilization.")
+    else:
+        print("Status: Resource utilization is within the configured threshold.")
+
+    if sample < SAMPLES:
+        time.sleep(INTERVAL_SECONDS)
+print("\n----- CLOUD RESOURCE MONITORING COMPLETED -----")
+

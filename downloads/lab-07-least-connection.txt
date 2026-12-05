@@ -14,7 +14,6 @@ class ServiceInstance:
 
     def handle_request(self, request_id):
         with self.lock:
-            self.active_connections += 1
             current = self.active_connections
         print(f"Request {request_id} assigned to {self.name} (active connections: {current})")
         try:
@@ -29,15 +28,17 @@ class LeastConnectionLoadBalancer:
         self.instances = instances
         self.lock = threading.Lock()
 
-    def select_instance(self):
+    def distribute_request(self, request_id):
+        # Choose the least-loaded instance and reserve its connection atomically.
         with self.lock:
             available = [s for s in self.instances if s.available]
             if not available:
                 raise RuntimeError("No service instance is available")
-            return min(available, key=lambda s: s.active_connections)
+            instance = min(available, key=lambda s: s.active_connections)
+            with instance.lock:
+                instance.active_connections += 1
+                current = instance.active_connections
 
-    def distribute_request(self, request_id):
-        instance = self.select_instance()
         thread = threading.Thread(target=instance.handle_request, args=(request_id,))
         thread.start()
         return thread

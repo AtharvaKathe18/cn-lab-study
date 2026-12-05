@@ -1,0 +1,31 @@
+PRACTICAL 10 — Application Load Balancer & Website
+========================================
+
+LAB ASSIGNMENT NO. 9 — APPLICATION LOAD BALANCER AND CLOUD WEBSITE
+Source: uploaded Ganesh CC Lab 9.pdf
+
+Problem Statement:
+Create application Load Balancer and Launch website on Cloud.
+
+USER DATA SCRIPT — WEB-SERVER-1:
+#!/bin/bash
+dnf install -y httpd
+systemctl enable --now httpd
+echo "<h1>Welcome to Cloud Computing</h1><p>Response from Web Server 1</p>" > /var/www/html/index.html
+
+For Web-Server-2, use the same script but change “Web Server 1” to “Web Server 2”.
+
+PROCEDURE:
+1. Launch two Amazon Linux EC2 instances named Web-Server-1 and Web-Server-2 in the same VPC.
+2. Allow inbound HTTP on port 80 to the web-server security group from the load balancer's security group.
+3. In Advanced details → User data, paste the appropriate script above for each web server. Launch both and wait for initialization.
+4. Navigate to EC2 → Target Groups → Create target group. Choose Instances, name it CCA-Web-TG, protocol HTTP, port 80 and the same VPC. Set health check protocol HTTP and path /.
+5. Register both web server instances and create the target group.
+6. Navigate to EC2 → Load Balancers → Create load balancer → Application Load Balancer. Name it CCA-Web-ALB, choose Internet-facing and IPv4.
+7. Select the same VPC and subnets in at least two Availability Zones. Allow inbound HTTP port 80 in the load balancer security group.
+8. Add an HTTP listener on port 80 and set its default action to forward traffic to CCA-Web-TG. Create the load balancer.
+9. Open Target Groups → CCA-Web-TG → Targets and wait until both targets show Healthy. If unhealthy, check user-data execution, Apache service, health-check path, VPC and security-group rules.
+10. Open EC2 → Load Balancers, select CCA-Web-ALB and copy its DNS name. Open the DNS name in a browser using http:// to access the website.
+
+Key concepts: ALB, EC2, target group, listener, health check and DNS name.
+

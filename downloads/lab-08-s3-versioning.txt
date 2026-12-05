@@ -1,0 +1,24 @@
+LAB ASSIGNMENT NO. 8 — CREATE S3 BUCKET AND EXPLORE VERSIONING
+Problem Statement: Create Buckets on AWS and explore versioning option on AWS console.
+
+This practical is performed in AWS Management Console. It does not have a standalone Python program.
+
+PROCEDURE:
+1. Visit AWS Management Console and sign in.
+2. Search for S3 and open Amazon S3.
+3. Select Create bucket.
+4. Enter a globally unique bucket name (the assignment example is cca-lab8-divesh-2026).
+5. Select an AWS Region.
+6. Keep Block all public access enabled.
+7. Leave remaining settings at defaults unless the lab requires otherwise, then create the bucket.
+8. Open the bucket and navigate to Properties.
+9. Find Bucket Versioning, select Edit, choose Enable and save.
+10. Open the Objects tab and select Upload.
+11. Create or select a small text file named sample.txt and upload it.
+12. Modify sample.txt and upload it again using the same object key.
+13. In Objects, enable Show versions if available.
+14. Verify multiple versions and their version IDs.
+
+KEY CONCEPTS:
+S3 bucket, object, bucket versioning and delete marker.
+When the same object key is uploaded repeatedly to a versioning-enabled bucket, S3 preserves earlier versions and creates a new version. A normal delete generally adds a delete marker rather than permanently removing previous versions.

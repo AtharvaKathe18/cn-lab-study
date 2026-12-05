@@ -1,3 +1,6 @@
+PRACTICAL 4 — EC2 Instance & Remote Connection
+========================================
+
 LAB ASSIGNMENT NO. 4 — EC2 INSTANCE AND REMOTE CONNECTION
 Problem Statement: Launch different EC2 Instance and connect to remote machine using AWS console platform.
 
@@ -26,3 +29,4 @@ pwd
 uptime
 
 These commands display the logged-in user, hostname, current directory and system uptime.
+

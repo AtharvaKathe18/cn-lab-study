@@ -1,3 +1,6 @@
+PRACTICAL 1 — Resource Scaling
+========================================
+
 import threading
 import time
 
@@ -39,3 +42,4 @@ if __name__ == "__main__":
 
     print(f"Time taken for Horizontal Scaling: {h_time:.2f} seconds")
     print(f"Time taken for Vertical Scaling: {v_time:.2f} seconds")
+
